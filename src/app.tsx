@@ -24,6 +24,7 @@ const COMMANDS: { name: string; arg?: string; about: string }[] = [
   { name: '/clear', about: '清掉畫面' },
   { name: '/help', about: '指令與快捷鍵' },
   { name: '/exit', about: '離開' },
+  { name: '/quit', about: '離開' },
 ];
 const KEYS: [string, string][] = [['Enter', '寫一首；空著按，由它起頭'], ['Esc', '停筆；連按兩次清空'], ['↑ ↓', '翻出打過的開頭'], ['滾輪、PgUp / PgDn', '看前面寫過的，End 回到最下面'], ['Shift 加拖曳', '選字複製'], ['Ctrl+A / E', '移到最前、最後'], ['Ctrl+W / U / K', '刪一個詞、刪到最前、刪到最後'], ['Ctrl+Y', '貼回剛才刪掉的'], ['Ctrl+C', '停筆；連按兩次離開']];
 
@@ -117,7 +118,7 @@ export function App({ P, seen, config, poems }: { P: Poet; seen: 'light' | 'dark
     const s = line.s, m = s.startsWith('/') && !s.includes(' ') ? COMMANDS.filter((c) => c.name.startsWith(s)) : [], cmd = m.length ? m[Math.min(sel, m.length - 1)].name : s;
     line.set(''); setSel(0); setTop(null); hi.current = -1;
     if (cmd.trim() && hist.current[0] !== cmd.trim()) hist.current.unshift(cmd.trim());
-    if (cmd.startsWith('/')) command(cmd); else write(cmd);
+    if (/^(exit|quit)$/i.test(cmd.trim())) quit(); else if (cmd.startsWith('/')) command(cmd); else write(cmd);
   }
   const history = (d: number) => {
     const h = hist.current; if (hi.current < 0) draft.current = line.s;
