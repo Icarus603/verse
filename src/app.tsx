@@ -1,6 +1,7 @@
 import React, { useEffect, useReducer, useRef, useState } from 'react';
 import { Box, Text, useApp, useInput, usePaste } from 'ink';
 import stringWidth from 'string-width';
+import { version as VERSION } from '../package.json';
 import { Line } from './edit';
 import { toHans } from './hans';
 import { onMouse, type Mouse } from './mouse';
@@ -181,7 +182,7 @@ export function App({ P, seen, config, poems }: { P: Poet; seen: 'light' | 'dark
       {TOP ? (
         <Box height={TOP} flexShrink={0}>
           <Box alignSelf="flex-start" flexDirection="column" borderStyle="round" borderColor={pal.accent} paddingX={1}>
-            <Text wrap="truncate"><Text color={pal.accent}>❀</Text> <Text bold color={pal.second}>verse</Text><Text color={pal.muted}> v0.1.0</Text></Text>
+            <Text wrap="truncate"><Text color={pal.accent}>❀</Text> <Text bold color={pal.second}>verse</Text><Text color={pal.muted}> v{VERSION}</Text></Text>
             {TOP === 6 ? <Text wrap="truncate" color={pal.second}>  {(P.params / 1e6).toFixed(2)}M params · 132K Tang–Song poems</Text> : null}
             {TOP === 6 ? <Box alignSelf="flex-end"><Text wrap="truncate" color={pal.muted}>Model © 2026 Zetfung Liu</Text></Box> : null}
           </Box>

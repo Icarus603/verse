@@ -3,6 +3,7 @@
 import React from 'react';
 import { render } from 'ink';
 import { parseArgs } from 'node:util';
+import { version } from '../package.json';
 import { App, poemLines, type Poem } from './app';
 import { toHans } from './hans';
 import { Poet } from './poet';
@@ -11,7 +12,7 @@ import { PALETTES, detect, loadConfig } from './theme';
 import { enableMouse } from './mouse';
 import { compose, prepare } from './write';
 
-const HELP = `verse 0.1.0  讀過十三萬首唐宋絕句與律詩的小模型，接著你的字寫下去
+const HELP = `verse ${version}  讀過十三萬首唐宋絕句與律詩的小模型，接著你的字寫下去
 
   verse              打開
   verse 晚霞          直接寫一首就離開
@@ -30,7 +31,7 @@ catch (e) { console.error((e as Error).message + '\n\n' + HELP); process.exit(2)
 const { values: o, positionals } = args, tty = !!process.stdout.isTTY, config = loadConfig();
 
 if (o.help) console.log(HELP);
-else if (o.version) console.log('0.1.0');
+else if (o.version) console.log(version);
 else if (positionals.length || o.count || !tty || !process.stdin.isTTY) {
   const T = Number(o.temp ?? 0.8), n = Number(o.count ?? 1);
   if (!(T >= 0 && T <= 2) || !Number.isInteger(n) || n < 1) { console.error('溫度在 0 到 2 之間，首數是 1 以上的整數'); process.exit(2); }
