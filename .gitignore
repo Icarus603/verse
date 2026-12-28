@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.DS_Store
+train/.venv/
+train/chinese-poetry/
+train/*.pt
+train/uv.lock
+__pycache__/

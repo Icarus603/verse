@@ -1,0 +1,26 @@
+name: release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - run: bun run check
+      - run: bun build.ts bun-darwin-arm64 bun-darwin-x64 bun-linux-arm64 bun-linux-x64
+      - name: pack
+        run: |
+          cd dist
+          for t in darwin-arm64 darwin-x64 linux-arm64 linux-x64; do
+            mkdir -p "$t" && mv "verse-$t" "$t/verse"
+            tar -czf "verse-$t.tar.gz" -C "$t" verse
+          done
+          ./darwin-arm64/verse 晚霞
+      - run: gh release create "$GITHUB_REF_NAME" dist/*.tar.gz --title "$GITHUB_REF_NAME" --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}
