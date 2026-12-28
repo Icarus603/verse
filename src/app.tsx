@@ -57,7 +57,8 @@ export function App({ P, seen, config, poems }: { P: Poet; seen: 'light' | 'dark
   const [size, setSize] = useState({ cols: stdout.columns || 80, rows: stdout.rows || 24 }), { cols, rows } = size;
   const [items, setItems] = useState<Item[]>([]), [top, setTop] = useState<number | null>(null); // top：從第幾行看起，null 是一直跟著最新的
   const [live, setLive] = useState<{ head: string; body: string; top: [string, number][] } | null>(null);
-  const [cfg, setCfg] = useState(config), [T, setT] = useState(0.8), [show, setShow] = useState(false), [sel, setSel] = useState(0), [hint, setHint] = useState('');
+  const [cfg, setCfg] = useState(config), [T, setT] = useState(0.8), [show, setShow] = useState(false), [sel, setSel] = useState(0), [hint, setHint] = useState(''), [notice, setNotice] = useState(''); // notice：輸入框上面靠右的一句話，下一首開始就換掉
+
   const line = useRef(new Line()).current, hist = useRef<string[]>([]), hi = useRef(-1), draft = useRef(''), job = useRef<{ stop: boolean } | null>(null), next = useRef<string | null>(null), last = useRef(''), press = useRef({ key: '', at: 0 });
   const pal = PALETTES[cfg.theme === 'auto' ? seen : cfg.theme], hans = cfg.hans;
   const now = useRef({ T, items }); now.current = { T, items };
@@ -73,7 +74,8 @@ export function App({ P, seen, config, poems }: { P: Poet; seen: 'light' | 'dark
   async function write(raw: string) {
     if (job.current) { next.current = raw; redraw(); return; }
     const me = (job.current = { stop: false }), { head, unknown } = prepare(P, raw); last.current = raw; setTop(null);
-    if (unknown) add({ kind: 'note', text: `「${unknown}」太少見，它不認得，跳過了`, warn: true });
+    const odd = [...new Set(unknown)], short = odd.slice(0, 6).join('') + (odd.length > 6 ? '⋯' : '');
+    setNotice(!unknown ? '' : head ? `「${short}」太少見，跳過了` : `「${short}」太少見，由它起頭`);
     let body = ''; setLive({ head, body, top: [] });
     await new Promise((r) => setTimeout(r, 120));
     for (const { char, top } of compose(P, head, now.current.T)) {
@@ -105,7 +107,7 @@ export function App({ P, seen, config, poems }: { P: Poet; seen: 'light' | 'dark
       case '/theme':
         if (!['light', 'dark', 'auto'].includes(arg)) return say(`現在是 ${cfg.theme}${cfg.theme === 'auto' ? `，這個終端機是${seen === 'light' ? '淺' : '深'}底` : ''}。可以用 /theme light、dark 或 auto`, !!arg);
         return update({ ...cfg, theme: arg as Mode });
-      case '/clear': setTop(null); return setItems([]);
+      case '/clear': setTop(null); setNotice(''); return setItems([]);
       case '/help': return say([...COMMANDS.map((c) => pad(c.name + (c.arg ? ` ${c.arg}` : ''), 28) + c.about), '', ...KEYS.map(([k, d]) => pad(k, 28) + d)].join('\n'));
       case '/exit': case '/quit': return quit();
       default: return say(`沒有這個指令，打 / 看全部`, true);
@@ -186,7 +188,7 @@ export function App({ P, seen, config, poems }: { P: Poet; seen: 'light' | 'dark
       ) : null}
       {view.map((row, i) => <Text key={i} wrap="truncate">{row.length ? row.map((x, k) => <Text key={k} color={x.c}>{x.t}</Text>) : ' '}</Text>)}
       <Text>{below ? <>{' '.repeat(bx)}<Text color={pal.accent} backgroundColor={pal.button}>{DOWN}</Text></> : ' '}</Text>
-      <Box height={1} flexShrink={0}>{live ? <Spinner pal={pal} count={live.head.length + live.body.length} /> : <Text> </Text>}</Box>
+      <Box height={1} flexShrink={0} justifyContent="space-between" gap={2}>{live ? <Spinner pal={pal} count={live.head.length + live.body.length} /> : <Text> </Text>}<Text wrap="truncate" color={pal.second}>{notice}</Text></Box>
       <Text color={pal.line}>{rule}</Text>
       <Text wrap="truncate"><Text color={live ? pal.muted : pal.accent}>❯</Text> {shown || <Text color={pal.muted}>{live ? '' : '打幾個字當開頭'}</Text>}<Text color={pal.muted}>{ghost}</Text></Text>
       <Text color={pal.line}>{rule}</Text>
