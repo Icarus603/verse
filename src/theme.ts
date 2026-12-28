@@ -4,11 +4,11 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 
 export type Mode = 'auto' | 'light' | 'dark';
-/** 淺底是酒紅配金，深底是深淺不同的天青。accent：它寫的字、點、花；second：名字與介紹；line：輸入框上下的線 */
+/** 淺底是酒紅配金，深底是群青配石綠。accent：它寫的字、點、花；second：名字與介紹；line：輸入框上下的線 */
 export type Palette = { accent: string; glow: string; second: string; line: string; button: string; muted: string };
 export const PALETTES: Record<'light' | 'dark', Palette> = {
   light: { accent: '#7a1c33', glow: '#cf8a9b', second: '#96703f', line: '#c4a46c', button: '#f1e6d0', muted: '#7d776d' },
-  dark: { accent: '#74c3e8', glow: '#d3f0ff', second: '#a5cadb', line: '#47697a', button: '#20343f', muted: '#8a8f92' },
+  dark: { accent: '#6f9cee', glow: '#cfdfff', second: '#74c4a1', line: '#3f8269', button: '#1f352d', muted: '#8b8e8c' },
 };
 
 const DIR = join(homedir(), '.config', 'verse'), FILE = join(DIR, 'config.json');
