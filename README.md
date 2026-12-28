@@ -3,10 +3,7 @@
 <p align="center">在終端機裡打幾個字，一個很小的語言模型接著寫成一首詩。</p>
 
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="demo/dark.gif">
-    <img src="demo/light.gif" width="720" alt="打「晚霞」，verse 接著寫完一首">
-  </picture>
+  <img src="demo/demo.webp" width="720" alt="打「明月」，verse 接著寫完一首">
 </p>
 
 模型讀過十三萬首唐宋的絕句與律詩，1,790,400 個參數，和 GPT 是同一種結構，整個只有 1.8 MB，在你自己的電腦上一個字一個字地寫，不連網路。
