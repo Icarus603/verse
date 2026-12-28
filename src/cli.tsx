@@ -6,6 +6,7 @@ import { parseArgs } from 'node:util';
 import { App, poemLines, type Poem } from './app';
 import { toHans } from './hans';
 import { Poet } from './poet';
+import { canvas, closeScreen, openScreen } from './screen';
 import { PALETTES, detect, loadConfig } from './theme';
 import { enableMouse } from './mouse';
 import { compose, prepare } from './write';
@@ -44,9 +45,10 @@ else if (positionals.length || o.count || !tty || !process.stdin.isTTY) {
   }
 } else {
   const P = new Poet(), seen = await detect(), poems: Poem[] = [];
-  const app = render(<App P={P} seen={seen} config={config} poems={poems} />, { exitOnCtrlC: false, alternateScreen: true, incrementalRendering: true });
-  enableMouse();
-  await app.waitUntilExit();
+  openScreen(); enableMouse();
+  // debug：Ink 每次都交出一整個畫面，由 screen.ts 來畫
+  await render(<App P={P} seen={seen} config={config} poems={poems} />, { stdout: canvas, exitOnCtrlC: false, debug: true, patchConsole: false }).waitUntilExit();
+  closeScreen();
   // 全螢幕收起來以後，把寫過的詩留在終端機裡
   const c = loadConfig(), pal = PALETTES[c.theme === 'auto' ? seen : c.theme];
   for (const p of poems) { let at = 0; console.log(poemLines(p.head + p.body, (process.stdout.columns || 80) - 6).map((row) => { const k = Math.max(0, Math.min(row.length, p.head.length - at)), t = c.hans ? toHans(row) : row; at += row.length; return t.slice(0, k) + color(pal.accent, t.slice(k)); }).join('\n') + '\n'); }

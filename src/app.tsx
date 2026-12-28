@@ -1,10 +1,11 @@
 import React, { useEffect, useReducer, useRef, useState } from 'react';
-import { Box, Text, useApp, useCursor, useInput, usePaste } from 'ink';
+import { Box, Text, useApp, useInput, usePaste } from 'ink';
 import stringWidth from 'string-width';
 import { Line } from './edit';
 import { toHans } from './hans';
 import { onMouse, type Mouse } from './mouse';
 import { Poet } from './poet';
+import { onResize, screenSize, setCursor } from './screen';
 import { Spinner } from './spinner';
 import { PALETTES, saveConfig, type Config, type Mode, type Palette } from './theme';
 import { compose, prepare } from './write';
@@ -52,9 +53,9 @@ function itemRows(it: Item, cols: number, pal: Palette, hans: boolean): Row[] {
 }
 
 export function App({ P, seen, config, poems }: { P: Poet; seen: 'light' | 'dark'; config: Config; poems: Poem[] }) {
-  const { exit } = useApp(), stdout = process.stdout, { setCursorPosition } = useCursor();
+  const { exit } = useApp(), stdout = process.stdout;
   const [, redraw] = useReducer((x: number) => x + 1, 0);
-  const [size, setSize] = useState({ cols: stdout.columns || 80, rows: stdout.rows || 24 }), { cols, rows } = size;
+  const [size, setSize] = useState(screenSize), { columns: cols, rows } = size;
   const [items, setItems] = useState<Item[]>([]), [top, setTop] = useState<number | null>(null); // top：從第幾行看起，null 是一直跟著最新的
   const [live, setLive] = useState<{ head: string; body: string; top: [string, number][] } | null>(null);
   const [cfg, setCfg] = useState(config), [T, setT] = useState(0.8), [show, setShow] = useState(false), [sel, setSel] = useState(0), [hint, setHint] = useState(''), [notice, setNotice] = useState(''); // notice：輸入框上面靠右的一句話，下一首開始就換掉
@@ -64,7 +65,7 @@ export function App({ P, seen, config, poems }: { P: Poet; seen: 'light' | 'dark
   const now = useRef({ T, items }); now.current = { T, items };
 
   const add = (x: Item) => { if (x.kind === 'poem') poems.push(x); setItems((a) => [...a, x]); };
-  useEffect(() => { const on = () => setSize({ cols: stdout.columns || 80, rows: stdout.rows || 24 }); stdout.on('resize', on); return () => void stdout.off('resize', on); }, []);
+  useEffect(() => onResize(() => setSize(screenSize())), []);
 
   const quit = () => { if (job.current) job.current.stop = true; exit(); };
   const flash = (s: string) => { setHint(s); setTimeout(() => setHint((h) => (h === s ? '' : h)), 1500); };
@@ -172,7 +173,7 @@ export function App({ P, seen, config, poems }: { P: Poet; seen: 'light' | 'dark
   const room = cols - 4; let from = 0; while (stringWidth(line.s.slice(from, line.p)) > room - 1) from++;
   let shown = ''; for (const c of line.s.slice(from)) { if (stringWidth(shown + c) > room) break; shown += c; }
 
-  setCursorPosition({ x: 2 + stringWidth(line.s.slice(from, line.p)), y: rows - 3 });
+  setCursor(2 + stringWidth(line.s.slice(from, line.p)), rows - 3);
 
   const rule = '─'.repeat(cols);
   return (
