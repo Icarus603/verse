@@ -125,7 +125,7 @@ export function App({ P, seen, config, poems }: { P: Poet; seen: 'light' | 'dark
   };
 
   // 上面的框和下面的輸入框不動，中間放得下幾行就畫幾行
-  const TOP = rows >= 15 ? 5 : rows >= 12 ? 4 : 0, inner = Math.max(1, rows - TOP - 6);
+  const TOP = rows >= 16 ? 6 : rows >= 12 ? 4 : 0, inner = Math.max(1, rows - TOP - 6);
   const all: Row[] = [];
   for (const it of items) { if (all.length) all.push([]); all.push(...itemRows(it, cols, pal, hans)); }
   if (live) {
@@ -178,7 +178,8 @@ export function App({ P, seen, config, poems }: { P: Poet; seen: 'light' | 'dark
         <Box height={TOP} flexShrink={0}>
           <Box alignSelf="flex-start" flexDirection="column" borderStyle="round" borderColor={pal.accent} paddingX={1}>
             <Text wrap="truncate"><Text color={pal.accent}>❀</Text> <Text bold color={pal.second}>verse</Text><Text color={pal.muted}> v0.1.0</Text></Text>
-            {TOP === 5 ? <Text wrap="truncate" color={pal.second}>  {(P.params / 1e6).toFixed(2)}M params · 132K Tang–Song poems</Text> : null}
+            {TOP === 6 ? <Text wrap="truncate" color={pal.second}>  {(P.params / 1e6).toFixed(2)}M params · 132K Tang–Song poems</Text> : null}
+            {TOP === 6 ? <Text wrap="truncate" color={pal.muted}>  Model © 2026 Zetfung Liu</Text> : null}
           </Box>
         </Box>
       ) : null}

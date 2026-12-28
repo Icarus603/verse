@@ -102,4 +102,4 @@ bun run local       # 打包成單一執行檔，裝到 ~/.local/bin
 
 ## 授權
 
-[MIT](LICENSE)
+[MIT](LICENSE) © 2026 Zetfung Liu
