@@ -12,9 +12,9 @@ export function prepare(p: Poet, raw: string) {
   return { head: got.join(''), unknown: src.filter((_, i) => !got[i]).join('') };
 }
 
-/** 每次交出一個字，連同它當時想到的六個字；讀到結尾的記號就停 */
+/** 每次交出一個字，連同它當時想到的六個字；讀到結尾的記號，或者寫滿一首律詩的八句，就停 */
 export function* compose(p: Poet, head: string, T: number): Generator<Step> {
-  const s = p.fresh(); let z = p.step(s, 0);
+  const s = p.fresh(); let z = p.step(s, 0), marks = [...head].filter((c) => '，。！？；'.includes(c)).length;
   for (const c of [...head].slice(0, p.maxLen)) z = p.step(s, p.ix.get(c)!);
   for (let n = head.length; n < p.maxLen; n++) {
     const q = p.soft(z, T), one = p.soft(z); let j = 0;
@@ -24,6 +24,7 @@ export function* compose(p: Poet, head: string, T: number): Generator<Step> {
     if (j === 0) return;
     const ids = [...one.keys()].sort((a, b) => one[b] - one[a]).slice(0, 6); if (!ids.includes(j)) ids[5] = j;
     yield { char: p.vocab[j], top: ids.map((i) => [p.vocab[i] || '完', one[i]]) };
+    if ('，。！？；'.includes(p.vocab[j]) && ++marks >= 8 && p.vocab[j] !== '，') return;
     z = p.step(s, j);
   }
 }

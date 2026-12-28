@@ -4,10 +4,10 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 
 export type Mode = 'auto' | 'light' | 'dark';
-export type Palette = { accent: string; muted: string; border: string; title: string; glow: string };
+export type Palette = { accent: string; muted: string; border: string; title: string; glow: string; button: string };
 export const PALETTES: Record<'light' | 'dark', Palette> = {
-  light: { accent: '#7a1c33', muted: '#7d776d', border: '#bdb6aa', title: '#96703f', glow: '#cf8a9b' },
-  dark: { accent: '#e8879b', muted: '#8f8a83', border: '#5c5852', title: '#d2ad78', glow: '#ffd9e1' },
+  light: { accent: '#7a1c33', muted: '#7d776d', border: '#bdb6aa', title: '#96703f', glow: '#cf8a9b', button: '#ece5da' },
+  dark: { accent: '#e8879b', muted: '#8f8a83', border: '#5c5852', title: '#d2ad78', glow: '#ffd9e1', button: '#3a3531' },
 };
 
 const DIR = join(homedir(), '.config', 'verse'), FILE = join(DIR, 'config.json');

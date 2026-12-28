@@ -3,10 +3,10 @@ import { Box, Text, useApp, useCursor, useInput, usePaste } from 'ink';
 import stringWidth from 'string-width';
 import { Line } from './edit';
 import { toHans } from './hans';
+import { onMouse, type Mouse } from './mouse';
 import { Poet } from './poet';
 import { Spinner } from './spinner';
 import { PALETTES, saveConfig, type Config, type Mode, type Palette } from './theme';
-import { onWheel } from './wheel';
 import { compose, prepare } from './write';
 
 export type Poem = { kind: 'poem'; head: string; body: string; cut?: boolean };
@@ -25,7 +25,7 @@ const COMMANDS: { name: string; arg?: string; about: string }[] = [
   { name: '/help', about: '指令與快捷鍵' },
   { name: '/exit', about: '離開' },
 ];
-const KEYS: [string, string][] = [['Enter', '寫一首；空著按，由它起頭'], ['Esc', '停筆；連按兩次清空'], ['↑ ↓', '翻出打過的開頭'], ['滾輪、PgUp / PgDn', '看前面寫過的'], ['Shift 加拖曳', '選字複製'], ['Ctrl+A / E', '移到最前、最後'], ['Ctrl+W / U / K', '刪一個詞、刪到最前、刪到最後'], ['Ctrl+Y', '貼回剛才刪掉的'], ['Ctrl+C', '停筆；連按兩次離開']];
+const KEYS: [string, string][] = [['Enter', '寫一首；空著按，由它起頭'], ['Esc', '停筆；連按兩次清空'], ['↑ ↓', '翻出打過的開頭'], ['滾輪、PgUp / PgDn', '看前面寫過的，End 回到最下面'], ['Shift 加拖曳', '選字複製'], ['Ctrl+A / E', '移到最前、最後'], ['Ctrl+W / U / K', '刪一個詞、刪到最前、刪到最後'], ['Ctrl+Y', '貼回剛才刪掉的'], ['Ctrl+C', '停筆；連按兩次離開']];
 
 const pad = (s: string, w: number) => s + ' '.repeat(Math.max(0, w - stringWidth(s)));
 /** 照寬度斷行，每一行畫出來就是一行，才算得準畫面用掉了幾行 */
@@ -130,11 +130,14 @@ export function App({ P, seen, config, poems }: { P: Poet; seen: 'light' | 'dark
   for (const it of items) { if (all.length) all.push([]); all.push(...itemRows(it, cols, pal, hans)); }
   if (live) {
     if (all.length) all.push([]); all.push(...poemRows(live, cols, pal, hans, true));
-    if (show && live.top.length) all.push([], [{ t: '  ' }, ...live.top.map(([c, v]) => ({ t: `${hans ? toHans(c) : c} ${(v * 100).toFixed(v < 0.1 ? 1 : 0)}%   `, c: c === live.body.at(-1) ? pal.accent : pal.muted }))]);
+    if (show && live.top.length) all.push([], [{ t: '  ' }, ...live.top.map(([c, v]) => ({ t: `${hans ? toHans(c) : c} ${v < 0.0005 ? '<0.1' : (v * 100).toFixed(v < 0.1 ? 1 : 0)}%   `, c: c === live.body.at(-1) ? pal.accent : pal.muted }))]);
   }
   const max = Math.max(0, all.length - inner), from0 = Math.min(top ?? max, max), below = max - from0;
   const scroll = (d: number) => setTop((v) => { const n = Math.max(0, Math.min(v ?? max, max) + d); return n >= max ? null : n; });
-  const wheel = useRef(scroll); wheel.current = scroll; useEffect(() => onWheel((d) => wheel.current(d * 2)), []);
+  // 往上捲的時候，輸入框上面出現一個按鈕，按下去回到最新的一行
+  const DOWN = '  ↓ 回到最下面  ', bx = Math.max(0, Math.floor((cols - stringWidth(DOWN)) / 2));
+  const mouse = useRef<(m: Mouse) => void>(() => {}); mouse.current = (m) => { if (m.kind !== 'click') scroll(m.kind === 'up' ? -2 : 2); else if (below && m.y === rows - 6 && m.x >= bx && m.x < bx + stringWidth(DOWN)) setTop(null); };
+  useEffect(() => onMouse((m) => mouse.current(m)), []);
   const view = all.slice(from0, from0 + inner); while (view.length < inner) view.push([]);
   // 指令選單蓋在內容的最下面幾行，內容本身不移動
   if (menu.length) { const n = Math.min(menu.length, inner), a = Math.max(0, Math.min((menu.indexOf(pick) - n + 1), menu.length - n)); view.splice(inner - n - 1 < 0 ? 0 : inner - n - 1, n + 1, ...(inner > n ? [[] as Row] : []), ...menu.slice(a, a + n).map((c): Row => [{ t: '  ' + pad(c.name + (c.arg ? ` ${c.arg}` : ''), 28) + c.about, c: c === pick ? pal.accent : pal.muted }])); }
@@ -153,7 +156,7 @@ export function App({ P, seen, config, poems }: { P: Poet; seen: 'light' | 'dark
     else if (k.leftArrow) { if (k.ctrl || k.meta) line.wordLeft(); else line.left(); }
     else if (k.rightArrow) { if (k.ctrl || k.meta) line.wordRight(); else line.right(); }
     else if (k.home) line.home();
-    else if (k.end) line.end();
+    else if (k.end) { if (line.s) line.end(); else setTop(null); }
     else if (k.backspace) { if (k.meta || k.ctrl) line.backWord(); else line.back(); setSel(0); }
     else if (k.delete) { line.del(); setSel(0); }
     else if (k.ctrl) ({ a: () => line.home(), e: () => line.end(), b: () => line.left(), f: () => line.right(), h: () => line.back(), w: () => line.backWord(), u: () => line.killLeft(), k: () => line.killRight(), y: () => line.yank() } as Record<string, () => void>)[c]?.();
@@ -175,14 +178,14 @@ export function App({ P, seen, config, poems }: { P: Poet; seen: 'light' | 'dark
         <Box height={TOP} flexShrink={0}>
           <Box alignSelf="flex-start" flexDirection="column" borderStyle="round" borderColor={pal.accent} paddingX={2}>
             <Text wrap="truncate"><Text color={pal.accent}>❀</Text> <Text bold color={pal.title}>verse</Text>{TOP === 4 ? '  打幾個字，它接著寫成一首詩' : <Text color={pal.muted}> v0.1.0</Text>}</Text>
-            {TOP === 6 ? <Text wrap="truncate">  打幾個字，它接著寫成一首詩</Text> : null}
-            {TOP === 6 ? <Text wrap="truncate" color={pal.muted}>  {(P.params / 1e4).toFixed(0)} 萬個參數 · 讀過十三萬首唐宋詩</Text> : null}
+            {TOP === 6 ? <Text wrap="truncate">  讀過十三萬首唐宋詩的小語言模型，{(P.params / 1e4).toFixed(0)} 萬個參數</Text> : null}
+            {TOP === 6 ? <Text wrap="truncate" color={pal.muted}>  你打幾個字，它接著寫成一首詩</Text> : null}
           </Box>
         </Box>
       ) : null}
       {view.map((row, i) => <Text key={i} wrap="truncate">{row.length ? row.map((x, k) => <Text key={k} color={x.c}>{x.t}</Text>) : ' '}</Text>)}
-      <Text> </Text>
-      <Box height={1} flexShrink={0} justifyContent="space-between">{live ? <Spinner pal={pal} count={live.head.length + live.body.length} /> : <Text> </Text>}<Text color={pal.muted}>{below ? `下面還有 ${below} 行  ` : ''}</Text></Box>
+      <Text>{below ? <>{' '.repeat(bx)}<Text color={pal.accent} backgroundColor={pal.button}>{DOWN}</Text></> : ' '}</Text>
+      <Box height={1} flexShrink={0}>{live ? <Spinner pal={pal} count={live.head.length + live.body.length} /> : <Text> </Text>}</Box>
       <Text color={pal.border}>{rule}</Text>
       <Text wrap="truncate"><Text color={live ? pal.muted : pal.accent}>❯</Text> {shown || <Text color={pal.muted}>{live ? '' : '打幾個字當開頭'}</Text>}<Text color={pal.muted}>{ghost}</Text></Text>
       <Text color={pal.border}>{rule}</Text>

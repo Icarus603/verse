@@ -7,7 +7,7 @@ import { App, poemLines, type Poem } from './app';
 import { toHans } from './hans';
 import { Poet } from './poet';
 import { PALETTES, detect, loadConfig } from './theme';
-import { enableWheel } from './wheel';
+import { enableMouse } from './mouse';
 import { compose, prepare } from './write';
 
 const HELP = `verse 0.1.0  讀過十三萬首唐宋絕句與律詩的小模型，接著你的字寫下去
@@ -45,7 +45,7 @@ else if (positionals.length || o.count || !tty || !process.stdin.isTTY) {
 } else {
   const P = new Poet(), seen = await detect(), poems: Poem[] = [];
   const app = render(<App P={P} seen={seen} config={config} poems={poems} />, { exitOnCtrlC: false, alternateScreen: true, incrementalRendering: true });
-  enableWheel();
+  enableMouse();
   await app.waitUntilExit();
   // 全螢幕收起來以後，把寫過的詩留在終端機裡
   const c = loadConfig(), pal = PALETTES[c.theme === 'auto' ? seen : c.theme];
