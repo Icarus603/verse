@@ -4,10 +4,11 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 
 export type Mode = 'auto' | 'light' | 'dark';
-export type Palette = { accent: string; muted: string; border: string; title: string; glow: string; button: string };
+/** accent 酒紅：它寫的字、點、花；gold 金：名字與介紹；line 金線：輸入框上下；其餘是灰 */
+export type Palette = { accent: string; glow: string; gold: string; line: string; button: string; muted: string };
 export const PALETTES: Record<'light' | 'dark', Palette> = {
-  light: { accent: '#7a1c33', muted: '#7d776d', border: '#bdb6aa', title: '#96703f', glow: '#cf8a9b', button: '#ece5da' },
-  dark: { accent: '#e8879b', muted: '#8f8a83', border: '#5c5852', title: '#d2ad78', glow: '#ffd9e1', button: '#3a3531' },
+  light: { accent: '#7a1c33', glow: '#cf8a9b', gold: '#96703f', line: '#c4a46c', button: '#f1e6d0', muted: '#7d776d' },
+  dark: { accent: '#d4607a', glow: '#f6bcc9', gold: '#dcbc86', line: '#8c7145', button: '#3b3123', muted: '#8f8a83' },
 };
 
 const DIR = join(homedir(), '.config', 'verse'), FILE = join(DIR, 'config.json');

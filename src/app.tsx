@@ -177,8 +177,8 @@ export function App({ P, seen, config, poems }: { P: Poet; seen: 'light' | 'dark
       {TOP ? (
         <Box height={TOP} flexShrink={0}>
           <Box alignSelf="flex-start" flexDirection="column" borderStyle="round" borderColor={pal.accent} paddingX={2}>
-            <Text wrap="truncate"><Text color={pal.accent}>❀</Text> <Text bold color={pal.title}>verse</Text>{TOP === 4 ? '  打幾個字，它接著寫成一首詩' : <Text color={pal.muted}> v0.1.0</Text>}</Text>
-            {TOP === 6 ? <Text wrap="truncate">  讀過十三萬首唐宋詩的小語言模型，{(P.params / 1e4).toFixed(0)} 萬個參數</Text> : null}
+            <Text wrap="truncate"><Text color={pal.accent}>❀</Text> <Text bold color={pal.gold}>verse</Text>{TOP === 4 ? '  打幾個字，它接著寫成一首詩' : <Text color={pal.muted}> v0.1.0</Text>}</Text>
+            {TOP === 6 ? <Text wrap="truncate" color={pal.gold}>  讀過十三萬首唐宋詩的小語言模型，{(P.params / 1e4).toFixed(0)} 萬個參數</Text> : null}
             {TOP === 6 ? <Text wrap="truncate" color={pal.muted}>  你打幾個字，它接著寫成一首詩</Text> : null}
           </Box>
         </Box>
@@ -186,9 +186,9 @@ export function App({ P, seen, config, poems }: { P: Poet; seen: 'light' | 'dark
       {view.map((row, i) => <Text key={i} wrap="truncate">{row.length ? row.map((x, k) => <Text key={k} color={x.c}>{x.t}</Text>) : ' '}</Text>)}
       <Text>{below ? <>{' '.repeat(bx)}<Text color={pal.accent} backgroundColor={pal.button}>{DOWN}</Text></> : ' '}</Text>
       <Box height={1} flexShrink={0}>{live ? <Spinner pal={pal} count={live.head.length + live.body.length} /> : <Text> </Text>}</Box>
-      <Text color={pal.border}>{rule}</Text>
+      <Text color={pal.line}>{rule}</Text>
       <Text wrap="truncate"><Text color={live ? pal.muted : pal.accent}>❯</Text> {shown || <Text color={pal.muted}>{live ? '' : '打幾個字當開頭'}</Text>}<Text color={pal.muted}>{ghost}</Text></Text>
-      <Text color={pal.border}>{rule}</Text>
+      <Text color={pal.line}>{rule}</Text>
       <Box justifyContent="space-between" paddingX={2} height={1} flexShrink={0}>
         <Text color={pal.muted} wrap="truncate">{hint || (live && next.current !== null ? `接下來寫「${next.current || '由它起頭'}」` : menu.length ? '↑ ↓ 選 · Tab 補上 · Enter 執行' : '/ 看指令')}</Text>
         <Text color={pal.muted}>溫度 {T.toFixed(2)}{show ? ' · 列出候選' : ''}{hans ? ' · 简体' : ''}</Text>
