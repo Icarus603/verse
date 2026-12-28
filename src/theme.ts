@@ -4,11 +4,11 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 
 export type Mode = 'auto' | 'light' | 'dark';
-/** accent 酒紅：它寫的字、點、花；gold 金：名字與介紹；line 金線：輸入框上下；其餘是灰 */
-export type Palette = { accent: string; glow: string; gold: string; line: string; button: string; muted: string };
+/** 淺底是酒紅配金，深底是天青配藕紫。accent：它寫的字、點、花；second：名字與介紹；line：輸入框上下的線 */
+export type Palette = { accent: string; glow: string; second: string; line: string; button: string; muted: string };
 export const PALETTES: Record<'light' | 'dark', Palette> = {
-  light: { accent: '#7a1c33', glow: '#cf8a9b', gold: '#96703f', line: '#c4a46c', button: '#f1e6d0', muted: '#7d776d' },
-  dark: { accent: '#d4607a', glow: '#f6bcc9', gold: '#dcbc86', line: '#8c7145', button: '#3b3123', muted: '#8f8a83' },
+  light: { accent: '#7a1c33', glow: '#cf8a9b', second: '#96703f', line: '#c4a46c', button: '#f1e6d0', muted: '#7d776d' },
+  dark: { accent: '#74c3e8', glow: '#d3f0ff', second: '#c3b3e0', line: '#6f6590', button: '#2c2a3d', muted: '#8a8f92' },
 };
 
 const DIR = join(homedir(), '.config', 'verse'), FILE = join(DIR, 'config.json');

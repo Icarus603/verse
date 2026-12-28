@@ -36,7 +36,7 @@ function wrap(s: string, w: number) {
 }
 export const poemLines = (s: string, w: number) => { const out = wrap(s.replace(/。(?=.)/gu, '。\n'), w); return out.length ? out : ['']; };
 
-/** 一首詩：前面一個點，你打的字是終端機本來的顏色，它接的字是酒紅，中間不換行 */
+/** 一首詩：前面一個點，你打的字是終端機本來的顏色，它接的字是另一種顏色，中間不換行 */
 function poemRows({ head, body, cut }: Omit<Poem, 'kind'>, cols: number, pal: Palette, hans: boolean, live = false): Row[] {
   let at = 0; const rows = poemLines(head + body, cols - 6);
   return rows.map((row, r) => {
@@ -177,8 +177,8 @@ export function App({ P, seen, config, poems }: { P: Poet; seen: 'light' | 'dark
       {TOP ? (
         <Box height={TOP} flexShrink={0}>
           <Box alignSelf="flex-start" flexDirection="column" borderStyle="round" borderColor={pal.accent} paddingX={2}>
-            <Text wrap="truncate"><Text color={pal.accent}>❀</Text> <Text bold color={pal.gold}>verse</Text>{TOP === 4 ? '  打幾個字，它接著寫成一首詩' : <Text color={pal.muted}> v0.1.0</Text>}</Text>
-            {TOP === 6 ? <Text wrap="truncate" color={pal.gold}>  讀過十三萬首唐宋詩的小語言模型，{(P.params / 1e4).toFixed(0)} 萬個參數</Text> : null}
+            <Text wrap="truncate"><Text color={pal.accent}>❀</Text> <Text bold color={pal.second}>verse</Text>{TOP === 4 ? '  打幾個字，它接著寫成一首詩' : <Text color={pal.muted}> v0.1.0</Text>}</Text>
+            {TOP === 6 ? <Text wrap="truncate" color={pal.second}>  讀過十三萬首唐宋詩的小語言模型，{(P.params / 1e4).toFixed(0)} 萬個參數</Text> : null}
             {TOP === 6 ? <Text wrap="truncate" color={pal.muted}>  你打幾個字，它接著寫成一首詩</Text> : null}
           </Box>
         </Box>
