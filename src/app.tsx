@@ -177,10 +177,10 @@ export function App({ P, seen, config, poems }: { P: Poet; seen: 'light' | 'dark
     <Box flexDirection="column" width={cols} height={rows}>
       {TOP ? (
         <Box height={TOP} flexShrink={0}>
-          <Box alignSelf="flex-start" flexDirection="column" borderStyle="bold" borderColor={pal.accent} paddingX={1}>
+          <Box alignSelf="flex-start" flexDirection="column" borderStyle="round" borderColor={pal.accent} paddingX={1}>
             <Text wrap="truncate"><Text color={pal.accent}>❀</Text> <Text bold color={pal.second}>verse</Text><Text color={pal.muted}> v0.1.0</Text></Text>
             {TOP === 6 ? <Text wrap="truncate" color={pal.second}>  {(P.params / 1e6).toFixed(2)}M params · 132K Tang–Song poems</Text> : null}
-            {TOP === 6 ? <Text wrap="truncate" color={pal.muted}>  Model © 2026 Zetfung Liu</Text> : null}
+            {TOP === 6 ? <Box alignSelf="flex-end"><Text wrap="truncate" color={pal.muted}>Model © 2026 Zetfung Liu</Text></Box> : null}
           </Box>
         </Box>
       ) : null}
