@@ -5,7 +5,8 @@ set -eu
 case "$(uname -s)" in
   Darwin) os=darwin ;;
   Linux) os=linux ;;
-  *) echo "verse 目前有 macOS 和 Linux 版" >&2; exit 1 ;;
+  MINGW* | MSYS* | CYGWIN*) echo "Windows 請在 PowerShell 裡裝：irm https://raw.githubusercontent.com/Icarus603/verse/main/install.ps1 | iex" >&2; exit 1 ;;
+  *) echo "verse 有 macOS、Linux 和 Windows 版" >&2; exit 1 ;;
 esac
 case "$(uname -m)" in
   arm64 | aarch64) arch=arm64 ;;

@@ -16,6 +16,12 @@ macOS 和 Linux：
 curl -fsSL https://raw.githubusercontent.com/Icarus603/verse/main/install.sh | sh
 ```
 
+Windows，在 PowerShell 裡：
+
+```powershell
+irm https://raw.githubusercontent.com/Icarus603/verse/main/install.ps1 | iex
+```
+
 裝好以後，在任何資料夾裡打：
 
 ```sh
@@ -46,6 +52,13 @@ verse
 verse 晚霞
 verse 晚霞 -n 3 -t 0.6
 verse 晚霞 > poem.txt
+```
+
+在 PowerShell 裡把詩存進變數，或者用 `|` 接給別的指令，先讓它用 UTF-8 讀：
+
+```powershell
+[Console]::OutputEncoding = [Text.Encoding]::UTF8
+$poem = verse 晚霞
 ```
 
 ## 模型

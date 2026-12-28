@@ -12,7 +12,7 @@ jobs:
       - uses: oven-sh/setup-bun@v2
       - run: bun install --frozen-lockfile
       - run: bun run check
-      - run: bun build.ts bun-darwin-arm64 bun-darwin-x64 bun-linux-arm64 bun-linux-x64
+      - run: bun build.ts bun-darwin-arm64 bun-darwin-x64 bun-linux-arm64 bun-linux-x64 bun-windows-arm64 bun-windows-x64
       - name: pack
         run: |
           cd dist
@@ -20,7 +20,48 @@ jobs:
             mkdir -p "$t" && mv "verse-$t" "$t/verse"
             tar -czf "verse-$t.tar.gz" -C "$t" verse
           done
+          for t in windows-arm64 windows-x64; do
+            mkdir -p "$t" && mv "verse-$t.exe" "$t/verse.exe"
+            (cd "$t" && zip -q "../verse-$t.zip" verse.exe)
+          done
           ./darwin-arm64/verse 晚霞
-      - run: gh release create "$GITHUB_REF_NAME" dist/*.tar.gz --title "$GITHUB_REF_NAME" --generate-notes
+      - uses: actions/upload-artifact@v4
+        with:
+          name: packages
+          path: |
+            dist/*.tar.gz
+            dist/*.zip
+          compression-level: 0
+
+  # 在真的 Windows 上，用 pwsh 7 和內建的 PowerShell 5.1 各裝一次、跑一次
+  windows:
+    needs: build
+    strategy:
+      matrix:
+        os: [windows-latest, windows-11-arm]
+        shell: [pwsh, powershell]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: ${{ matrix.shell }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: packages
+          path: dist
+      - name: install and run
+        run: ./test/windows.ps1
+
+  release:
+    needs: windows
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: packages
+          path: dist
+      - run: gh release create "$GITHUB_REF_NAME" dist/*.tar.gz dist/*.zip --title "$GITHUB_REF_NAME" --generate-notes
         env:
           GH_TOKEN: ${{ github.token }}

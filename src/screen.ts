@@ -33,5 +33,10 @@ export const screenSize = size;
 
 const resized = () => { const n = size(); if (n.columns === canvas.columns && n.rows === canvas.rows) return; Object.assign(canvas, n); drawn = null; for (const f of ears) f(); };
 /** 換到另一個畫面，並關掉自動折行 */
-export function openScreen() { open = true; real.write('\x1b[?1049h\x1b[?7l\x1b[2J'); real.on('resize', resized); process.on('exit', closeScreen); for (const s of ['SIGTERM', 'SIGHUP'] as const) process.on(s, () => process.exit(0)); }
+export function openScreen() {
+  open = true; real.write('\x1b[?1049h\x1b[?7l\x1b[2J'); real.on('resize', resized);
+  // Windows 改了視窗大小不會送訊號，自己定時去問；大小有變，它會發出 resize
+  if (process.platform === 'win32') setInterval(() => (real as unknown as { _refreshSize?: () => void })._refreshSize?.(), 100).unref();
+  process.on('exit', closeScreen); for (const s of ['SIGTERM', 'SIGHUP'] as const) process.on(s, () => process.exit(0));
+}
 export function closeScreen() { if (!open) return; open = false; real.off('resize', resized); real.write('\x1b[?7h\x1b[?1049l\x1b[?25h'); }
