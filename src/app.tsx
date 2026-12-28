@@ -36,12 +36,12 @@ function wrap(s: string, w: number) {
 }
 export const poemLines = (s: string, w: number) => { const out = wrap(s.replace(/。(?=.)/gu, '。\n'), w); return out.length ? out : ['']; };
 
-/** 一首詩：你打的字是終端機本來的顏色，它接的字是酒紅，中間不換行 */
+/** 一首詩：前面一個點，你打的字是終端機本來的顏色，它接的字是酒紅，中間不換行 */
 function poemRows({ head, body, cut }: Omit<Poem, 'kind'>, cols: number, pal: Palette, hans: boolean, live = false): Row[] {
   let at = 0; const rows = poemLines(head + body, cols - 6);
   return rows.map((row, r) => {
     const k = Math.max(0, Math.min(row.length, head.length - at)), s = hans ? toHans(row) : row, last = r === rows.length - 1; at += row.length;
-    return [{ t: '  ' + s.slice(0, k) }, { t: s.slice(k) + (live && last ? '▍' : ''), c: pal.accent }, ...(cut && last ? [{ t: ' ⋯⋯', c: pal.muted }] : [])];
+    return [{ t: r ? '  ' : '● ', c: pal.accent }, { t: s.slice(0, k) }, { t: s.slice(k) + (live && last ? '▍' : ''), c: pal.accent }, ...(cut && last ? [{ t: ' ⋯⋯', c: pal.muted }] : [])];
   });
 }
 function itemRows(it: Item, cols: number, pal: Palette, hans: boolean): Row[] {
@@ -125,7 +125,7 @@ export function App({ P, seen, config, poems }: { P: Poet; seen: 'light' | 'dark
   };
 
   // 上面的框和下面的輸入框不動，中間放得下幾行就畫幾行
-  const TOP = rows >= 12 ? 4 : 0, inner = Math.max(1, rows - TOP - 5);
+  const TOP = rows >= 16 ? 6 : rows >= 12 ? 4 : 0, inner = Math.max(1, rows - TOP - 6);
   const all: Row[] = [];
   for (const it of items) { if (all.length) all.push([]); all.push(...itemRows(it, cols, pal, hans)); }
   if (live) {
@@ -171,8 +171,17 @@ export function App({ P, seen, config, poems }: { P: Poet; seen: 'light' | 'dark
   const rule = '─'.repeat(cols);
   return (
     <Box flexDirection="column" width={cols} height={rows}>
-      {TOP ? <Box height={TOP} flexShrink={0}><Box alignSelf="flex-start" borderStyle="round" borderColor={pal.accent} paddingX={2}><Text wrap="truncate"><Text bold color={pal.title}>verse</Text>  打幾個字，它接著寫完</Text></Box></Box> : null}
+      {TOP ? (
+        <Box height={TOP} flexShrink={0}>
+          <Box alignSelf="flex-start" flexDirection="column" borderStyle="round" borderColor={pal.accent} paddingX={2}>
+            <Text wrap="truncate"><Text color={pal.accent}>❀</Text> <Text bold color={pal.title}>verse</Text>{TOP === 4 ? '  打幾個字，它接著寫成一首詩' : <Text color={pal.muted}> v0.1.0</Text>}</Text>
+            {TOP === 6 ? <Text wrap="truncate">  打幾個字，它接著寫成一首詩</Text> : null}
+            {TOP === 6 ? <Text wrap="truncate" color={pal.muted}>  {(P.params / 1e4).toFixed(0)} 萬個參數 · 讀過十三萬首唐宋詩</Text> : null}
+          </Box>
+        </Box>
+      ) : null}
       {view.map((row, i) => <Text key={i} wrap="truncate">{row.length ? row.map((x, k) => <Text key={k} color={x.c}>{x.t}</Text>) : ' '}</Text>)}
+      <Text> </Text>
       <Box height={1} flexShrink={0} justifyContent="space-between">{live ? <Spinner pal={pal} count={live.head.length + live.body.length} /> : <Text> </Text>}<Text color={pal.muted}>{below ? `下面還有 ${below} 行  ` : ''}</Text></Box>
       <Text color={pal.border}>{rule}</Text>
       <Text wrap="truncate"><Text color={live ? pal.muted : pal.accent}>❯</Text> {shown || <Text color={pal.muted}>{live ? '' : '打幾個字當開頭'}</Text>}<Text color={pal.muted}>{ghost}</Text></Text>

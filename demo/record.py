@@ -2,7 +2,7 @@
 import fcntl, json, os, pty, select, struct, sys, tempfile, termios, time
 
 theme, out = sys.argv[1], sys.argv[2]
-R, C, BG = 20, 72, {'light': 'fcfc/fafa/f6f6', 'dark': '1d1d/1b1b/1919'}[theme]
+R, C, BG = 22, 72, {'light': 'fcfc/fafa/f6f6', 'dark': '1d1d/1b1b/1919'}[theme]
 pid, fd = pty.fork()
 if pid == 0:
     fcntl.ioctl(0, termios.TIOCSWINSZ, struct.pack('HHHH', R, C, 0, 0))
